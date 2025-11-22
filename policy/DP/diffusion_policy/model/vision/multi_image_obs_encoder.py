@@ -141,13 +141,20 @@ class MultiImageObsEncoder(ModuleAttrMixin):
                 imgs.append(img)
             # (N*B,C,H,W)
             imgs = torch.cat(imgs, dim=0)
-            # (N*B,D)
+            # Get features - could be (N*B,D) or (N*B,D,H,W) for feature grids
             feature = self.key_model_map["rgb"](imgs)
-            # (N,B,D)
+            
+            # Handle feature grids (from DINOv3) vs global features (from ResNet)
+            if len(feature.shape) == 4:
+                # Feature grid: (N*B, D, H, W) -> flatten to (N*B, D*H*W)
+                B_total, D, H, W = feature.shape
+                feature = feature.reshape(B_total, -1)
+            
+            # (N,B,D) or (N,B,D*H*W)
             feature = feature.reshape(-1, batch_size, *feature.shape[1:])
-            # (B,N,D)
+            # (B,N,D) or (B,N,D*H*W)
             feature = torch.moveaxis(feature, 0, 1)
-            # (B,N*D)
+            # (B,N*D) or (B,N*D*H*W)
             feature = feature.reshape(batch_size, -1)
             features.append(feature)
         else:
@@ -161,6 +168,13 @@ class MultiImageObsEncoder(ModuleAttrMixin):
                 assert img.shape[1:] == self.key_shape_map[key]
                 img = self.key_transform_map[key](img)
                 feature = self.key_model_map[key](img)
+                
+                # Handle feature grids (from DINOv3) vs global features (from ResNet)
+                if len(feature.shape) == 4:
+                    # Feature grid: (B, D, H, W) -> flatten to (B, D*H*W)
+                    B, D, H, W = feature.shape
+                    feature = feature.reshape(B, -1)
+                
                 features.append(feature)
 
         # process lowdim input

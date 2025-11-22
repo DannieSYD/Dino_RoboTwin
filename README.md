@@ -166,5 +166,11 @@ Benchmarking Generalizable Bimanual Manipulation: RoboTwin Dual-Arm Collaboratio
 
 Contact [Tianxing Chen](https://tianxingchen.github.io) if you have any questions or suggestions.
 
+This project is based on [RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin) by Tianxing Chen et al.
+
+## Modifications
+
+- Added DINOv3 (DINOv2) encoder support for the DP policy
+
 # 🏷️ License
 This repository is released under the MIT license. See [LICENSE](./LICENSE) for additional details.
